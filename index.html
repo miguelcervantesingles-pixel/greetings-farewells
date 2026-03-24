@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greetings & Goodbyes — 3 Levels</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0e17;--surface:#1a1828;--card:#231f35;
+  --accent:#e8c547;--accent2:#ff6b6b;--accent3:#6bcbff;--accent4:#a78bfa;
+  --success:#4ecb71;--error:#ff4757;
+  --text:#f0ead6;--muted:#9b92b8;--border:rgba(255,255,255,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(108,75,210,.18) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(232,197,71,.08) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* ═══ LEVEL HUB ═══ */
+#hub{position:relative;z-index:5;text-align:center;padding:2.5rem 1rem 1rem;}
+#hub h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);background:linear-gradient(135deg,var(--accent) 30%,#fff8c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+#hub p{color:var(--muted);margin:.5rem 0 2rem;font-size:.97rem;}
+
+.level-cards{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;padding:0 1rem 2rem;}
+.level-card{
+  background:var(--card);border:2px solid var(--border);border-radius:20px;
+  padding:1.8rem 1.6rem;width:220px;cursor:pointer;transition:all .3s;
+  position:relative;overflow:hidden;text-align:center;
+}
+.level-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;}
+.level-card:hover{transform:translateY(-4px);border-color:var(--accent);}
+.level-card:hover::before{opacity:1;}
+.level-card.locked{opacity:.45;cursor:not-allowed;pointer-events:none;}
+.level-card.unlocked .lc-num{color:var(--accent);}
+.level-card.done .lc-num{color:var(--success);}
+.level-card.done{border-color:var(--success);}
+.lc-icon{font-size:2.5rem;margin-bottom:.7rem;}
+.lc-num{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.lc-title{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.4rem;}
+.lc-desc{font-size:.8rem;color:var(--muted);line-height:1.4;}
+.lock-badge{position:absolute;top:.7rem;right:.7rem;font-size:.7rem;background:rgba(255,255,255,.08);border-radius:50px;padding:.15rem .5rem;color:var(--muted);}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;position:relative;z-index:5;}
+.screen.visible{display:block;}
+
+/* ─ Back button ─ */
+.back-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.4rem 1.1rem;font-size:.85rem;color:var(--muted);cursor:pointer;margin:1.2rem 0 0 1.2rem;transition:all .2s;}
+.back-btn:hover{color:var(--text);border-color:var(--accent);}
+
+/* ─ Section header ─ */
+.sec-header{text-align:center;padding:1.5rem 1rem .5rem;}
+.sec-header h2{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3vw,2rem);color:var(--accent);}
+.sec-header p{color:var(--muted);font-size:.92rem;margin-top:.3rem;}
+
+/* ═══════════════════════════════════════════
+   LEVEL 1 — CAROUSEL
+═══════════════════════════════════════════ */
+.carousel-wrap{max-width:720px;margin:0 auto;padding:0 1rem 3rem;}
+
+.carousel-category{margin-bottom:2.5rem;}
+.cat-title{
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1rem;padding-left:.2rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cat-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.carousel-track-wrap{position:relative;overflow:hidden;border-radius:16px;}
+.carousel-track{display:flex;transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.carousel-slide{
+  min-width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:2rem;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:.8rem;
+}
+.cs-emoji{font-size:2.8rem;}
+.cs-en{font-family:'Playfair Display',serif;font-size:1.3rem;line-height:1.3;}
+.cs-es{font-size:.9rem;color:var(--accent3);font-style:italic;}
+.cs-register{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .7rem;border-radius:50px;margin-top:.2rem;}
+.cs-register.formal{background:rgba(232,197,71,.15);color:var(--accent);border:1px solid rgba(232,197,71,.3);}
+.cs-register.informal{background:rgba(107,203,255,.12);color:var(--accent3);border:1px solid rgba(107,203,255,.25);}
+.cs-register.neutral{background:rgba(167,139,250,.12);color:var(--accent4);border:1px solid rgba(167,139,250,.25);}
+.cs-note{font-size:.8rem;color:var(--muted);max-width:400px;line-height:1.5;}
+
+.carousel-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.9rem;}
+.carousel-nav button{background:var(--surface);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.carousel-nav button:hover{border-color:var(--accent);color:var(--accent);}
+.carousel-nav button:disabled{opacity:.3;cursor:default;}
+.carousel-dots{display:flex;gap:.4rem;}
+.carousel-dots span{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .25s;cursor:pointer;}
+.carousel-dots span.active{background:var(--accent);width:20px;border-radius:4px;}
+.carousel-counter{font-size:.8rem;color:var(--muted);}
+
+.carousel-continue{display:block;margin:2rem auto 0;background:var(--accent);color:var(--bg);border:none;border-radius:50px;padding:.8rem 2.6rem;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .25s;}
+.carousel-continue:hover{transform:scale(1.04);box-shadow:0 6px 20px rgba(232,197,71,.3);}
+
+/* ═══════════════════════════════════════════
+   LEVEL 2 — CONVERSATION SIMULATOR
+═══════════════════════════════════════════ */
+.sim-wrap{max-width:700px;margin:0 auto;padding:0 1rem 3rem;}
+
+/* Score */
+.score-bar{display:flex;justify-content:center;align-items:center;gap:1.5rem;padding:.7rem 1rem;margin:0 auto 1.2rem;max-width:700px;}
+.score-pill{background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.35rem 1.1rem;font-size:.88rem;display:flex;align-items:center;gap:.4rem;}
+.score-pill span{color:var(--accent);font-weight:700;font-size:1rem;}
+.progress-wrap{max-width:600px;margin:0 auto 1.5rem;height:5px;background:var(--surface);border-radius:10px;overflow:hidden;padding:0 1rem;}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),#ff9f43);transition:width .5s ease;}
+
+/* Situation card */
+.sim-situation{
+  background:linear-gradient(135deg,#1e1b38,#2a2545);
+  border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;
+  text-align:center;animation:fadeUp .4s ease both;
+}
+.sim-situation .sit-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent3);margin-bottom:.5rem;}
+.sim-situation .sit-scene{font-size:2.2rem;margin-bottom:.5rem;}
+.sim-situation .sit-text{font-family:'Playfair Display',serif;font-size:1.1rem;line-height:1.5;margin-bottom:.5rem;}
+.sim-situation .sit-ctx{font-size:.83rem;color:var(--muted);font-style:italic;}
+
+/* Chat bubbles */
+.sim-chat{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:1.3rem;margin-bottom:1.2rem;min-height:140px;
+  display:flex;flex-direction:column;gap:.8rem;animation:fadeUp .4s ease both;
+}
+.bubble{max-width:78%;padding:.7rem 1rem;border-radius:16px;font-size:.93rem;line-height:1.5;position:relative;}
+.bubble.other{align-self:flex-start;background:rgba(255,255,255,.07);border-bottom-left-radius:4px;}
+.bubble.other::before{content:attr(data-name);font-size:.67rem;color:var(--muted);display:block;margin-bottom:.25rem;font-weight:600;}
+.bubble.user{align-self:flex-end;background:rgba(232,197,71,.12);border:1px solid rgba(232,197,71,.2);border-bottom-right-radius:4px;}
+.bubble.user.correct{background:rgba(78,203,113,.15);border-color:var(--success);}
+.bubble.user.wrong{background:rgba(255,71,87,.1);border-color:var(--error);}
+.bubble.placeholder{align-self:flex-end;background:rgba(232,197,71,.06);border:2px dashed rgba(232,197,71,.3);border-radius:16px;min-width:140px;min-height:40px;display:flex;align-items:center;justify-content:center;color:rgba(232,197,71,.5);font-size:.82rem;font-style:italic;}
+.bubble .bub-es{font-size:.77rem;color:var(--accent3);font-style:italic;margin-top:.35rem;padding-top:.35rem;border-top:1px solid rgba(255,255,255,.08);}
+
+/* Choice tray */
+.sim-tray-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:.7rem;}
+.sim-tray{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:1.2rem;}
+.tray-btn{
+  background:var(--surface);border:2px solid var(--border);
+  color:var(--text);border-radius:12px;padding:.6rem 1rem;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;cursor:pointer;
+  transition:all .2s;line-height:1.3;text-align:center;
+}
+.tray-btn:hover:not(.disabled){border-color:var(--accent);background:rgba(232,197,71,.08);transform:translateY(-1px);}
+.tray-btn.disabled{pointer-events:none;opacity:.5;}
+.tray-btn.selected-correct{border-color:var(--success);background:rgba(78,203,113,.12);color:var(--success);}
+.tray-btn.selected-wrong{border-color:var(--error);background:rgba(255,71,87,.08);color:var(--error);}
+.tray-btn.show-correct{border-color:var(--success);background:rgba(78,203,113,.12);}
+
+.sim-feedback{max-width:700px;margin:0 auto .8rem;border-radius:12px;padding:.9rem 1.2rem;font-size:.88rem;line-height:1.6;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;}
+.sim-feedback.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+.sim-feedback.correct-fb{background:rgba(78,203,113,.1);border:1px solid rgba(78,203,113,.35);}
+.sim-feedback.wrong-fb{background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.3);}
+
+.next-btn{display:block;margin:.5rem auto 2rem;background:var(--accent);color:var(--bg);border:none;border-radius:50px;padding:.7rem 2.3rem;font-family:'DM Sans',sans-serif;font-size:.97rem;font-weight:700;cursor:pointer;transition:all .25s;opacity:0;pointer-events:none;}
+.next-btn.show{opacity:1;pointer-events:auto;}
+.next-btn:hover{transform:scale(1.04);box-shadow:0 6px 20px rgba(232,197,71,.3);}
+
+/* ═══════════════════════════════════════════
+   LEVEL 3 — EMAIL
+═══════════════════════════════════════════ */
+.email-wrap{max-width:740px;margin:0 auto;padding:0 1rem 3rem;}
+.email-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;animation:fadeUp .5s ease both;margin-bottom:1.5rem;}
+.email-header-bar{background:linear-gradient(135deg,#1e1b38,#2a2545);padding:1.2rem 1.6rem;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;font-size:.88rem;}
+.email-header-bar strong{color:var(--muted);font-weight:500;}
+.email-header-bar span{color:var(--text);}
+.email-subject{font-family:'Playfair Display',serif;font-size:1rem;flex-basis:100%;}
+.email-body{padding:1.6rem;}
+.email-situation{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem;background:rgba(255,255,255,.04);border-left:3px solid var(--accent3);padding:.55rem .9rem;border-radius:0 8px 8px 0;}
+.email-text{font-size:.94rem;line-height:2;color:var(--text);white-space:pre-line;}
+
+.blank-wrapper{position:relative;display:inline-block;}
+.email-blank{display:inline-block;background:rgba(232,197,71,.1);border:2px dashed rgba(232,197,71,.5);border-radius:7px;padding:.1rem .65rem;min-width:150px;text-align:center;font-weight:600;cursor:pointer;transition:background .2s;vertical-align:middle;color:var(--accent);font-size:.9rem;}
+.email-blank:hover{background:rgba(232,197,71,.18);}
+.email-blank.filled-correct{background:rgba(78,203,113,.15);border:2px solid var(--success);color:var(--success);}
+.email-blank.filled-wrong{background:rgba(255,71,87,.1);border:2px solid var(--error);color:var(--error);}
+.blank-es{font-size:.75rem;color:var(--accent3);font-style:italic;margin-top:.15rem;display:none;}
+.blank-es.show{display:block;}
+
+.blank-dropdown{display:none;position:absolute;z-index:200;background:#1e1b32;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 16px 50px rgba(0,0,0,.6);min-width:280px;left:0;top:calc(100% + 5px);animation:dropIn .18s ease;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.blank-dropdown.open{display:block;}
+.dropdown-option{padding:.75rem 1.1rem;cursor:pointer;font-size:.9rem;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:.18rem;}
+.dropdown-option:last-child{border-bottom:none;}
+.dropdown-option:hover{background:rgba(232,197,71,.1);}
+.do-en{font-weight:500;color:var(--text);}
+.do-es{font-size:.76rem;color:var(--accent3);font-style:italic;}
+
+/* ═══ RESULTS ═══ */
+.results-screen{display:none;max-width:580px;margin:2rem auto;text-align:center;padding:0 1rem;animation:fadeUp .5s ease both;}
+.results-screen.show{display:block;}
+.trophy{font-size:4.5rem;margin-bottom:.8rem;}
+.result-score{font-family:'Playfair Display',serif;font-size:3rem;color:var(--accent);}
+.result-label{color:var(--muted);font-size:1rem;margin-bottom:1.5rem;}
+.result-breakdown{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.3rem;margin-bottom:1.5rem;text-align:left;}
+.rb-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.92rem;}
+.rb-row:last-child{border-bottom:none;}
+.rb-val{font-weight:700;color:var(--accent);}
+.restart-btn{background:var(--accent);color:var(--bg);border:none;border-radius:50px;padding:.8rem 2.5rem;font-family:'DM Sans',sans-serif;font-size:.97rem;font-weight:700;cursor:pointer;transition:all .25s;margin:.3rem;}
+.restart-btn:hover{transform:scale(1.04);box-shadow:0 6px 20px rgba(232,197,71,.3);}
+.restart-btn.sec{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse-green{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ═══ CONFETTI ═══ */
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+.particle{position:fixed;pointer-events:none;z-index:1;width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:.3;animation:float-up 8s linear infinite;}
+@keyframes float-up{0%{transform:translateY(110vh) scale(1);opacity:.4}100%{transform:translateY(-10vh) scale(0);opacity:0}}
+
+/* responsive */
+@media(max-width:520px){.level-cards{flex-direction:column;align-items:center;}.level-card{width:90%;}
+.sim-tray{flex-direction:column;}.tray-btn{width:100%;}}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ══════════════════════════════════
+     HUB
+══════════════════════════════════ -->
+<div id="hub">
+  <h1>Greetings &amp; Goodbyes</h1>
+  <p>Three levels to master formal &amp; informal communication in English</p>
+  <div class="level-cards">
+    <div class="level-card unlocked" id="lc-1" onclick="goLevel(1)">
+      <div class="lc-icon">🗣️</div>
+      <div class="lc-num">Level 1</div>
+      <div class="lc-title">Reference Cards</div>
+      <div class="lc-desc">Swipe through all greetings &amp; goodbyes — spoken &amp; written — with their Spanish equivalents.</div>
+    </div>
+    <div class="level-card locked" id="lc-2" onclick="goLevel(2)">
+      <div class="lock-badge">🔒</div>
+      <div class="lc-icon">💬</div>
+      <div class="lc-num">Level 2</div>
+      <div class="lc-title">Conversation Simulator</div>
+      <div class="lc-desc">Read the situation. Build the exchange step by step — greetings, responses, farewells.</div>
+    </div>
+    <div class="level-card locked" id="lc-3" onclick="goLevel(3)">
+      <div class="lock-badge">🔒</div>
+      <div class="lc-icon">✉️</div>
+      <div class="lc-num">Level 3</div>
+      <div class="lc-title">Email Workshop</div>
+      <div class="lc-desc">Complete realistic emails by choosing the best greeting and closing for each situation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     LEVEL 1 — CAROUSEL
+══════════════════════════════════ -->
+<div class="screen" id="screen-1">
+  <button class="back-btn" onclick="goHub()">← Back</button>
+  <div class="sec-header">
+    <h2>🗣️ Level 1 — Reference Cards</h2>
+    <p>Swipe through every greeting &amp; goodbye. Click the arrows or dots to browse each category.</p>
+  </div>
+  <div class="carousel-wrap" id="carousel-wrap"></div>
+  <button class="carousel-continue" onclick="finishLevel1()">I've studied them all — Go to Level 2 →</button>
+</div>
+
+<!-- ══════════════════════════════════
+     LEVEL 2 — CONVERSATION SIMULATOR
+══════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <button class="back-btn" onclick="goHub()">← Back</button>
+  <div class="sec-header">
+    <h2>💬 Level 2 — Conversation Simulator</h2>
+    <p>Read the situation in the centre. Choose each line of the conversation from the tray below.</p>
+  </div>
+  <div class="sim-wrap">
+    <div class="score-bar">
+      <div class="score-pill">✔ <span id="sim-correct">0</span></div>
+      <div class="score-pill">✘ <span id="sim-wrong">0</span></div>
+      <div class="score-pill">Scene <span id="sim-q">1</span>/<span id="sim-total">0</span></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="sim-progress" style="width:0%"></div></div>
+    <div id="sim-situation"></div>
+    <div id="sim-chat" class="sim-chat"></div>
+    <div class="sim-tray-label" id="sim-tray-label">Choose the next line:</div>
+    <div class="sim-tray" id="sim-tray"></div>
+    <div class="sim-feedback" id="sim-fb"></div>
+    <button class="next-btn" id="sim-next" onclick="simNext()">Continue →</button>
+    <div class="results-screen" id="sim-results">
+      <div class="trophy">🏆</div>
+      <div class="result-score" id="sim-final-score">0%</div>
+      <div class="result-label">Level 2 Complete!</div>
+      <div class="result-breakdown">
+        <div class="rb-row"><span>Correct choices</span><span class="rb-val" id="sim-rb">0</span></div>
+      </div>
+      <button class="restart-btn" onclick="restartSim()">Try Again</button>
+      <button class="restart-btn sec" onclick="finishLevel2()">Go to Level 3 → Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     LEVEL 3 — EMAIL
+══════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <button class="back-btn" onclick="goHub()">← Back</button>
+  <div class="sec-header">
+    <h2>✉️ Level 3 — Email Workshop</h2>
+    <p>Click the blanks and choose the most appropriate greeting &amp; closing for each email.</p>
+  </div>
+  <div class="email-wrap">
+    <div class="score-bar">
+      <div class="score-pill">✔ <span id="em-correct">0</span></div>
+      <div class="score-pill">✘ <span id="em-wrong">0</span></div>
+      <div class="score-pill">Email <span id="em-q">1</span>/<span id="em-total">0</span></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="em-progress" style="width:0%"></div></div>
+    <div id="em-card"></div>
+    <div class="sim-feedback" id="em-fb"></div>
+    <button class="next-btn" id="em-next" onclick="emNext()">Next Email →</button>
+    <div class="results-screen" id="em-results">
+      <div class="trophy">🎓</div>
+      <div class="result-score" id="em-final-score">0%</div>
+      <div class="result-label">Level 3 Complete! Well done!</div>
+      <div class="result-breakdown">
+        <div class="rb-row"><span>Total correct</span><span class="rb-val" id="em-rb">0</span></div>
+      </div>
+      <button class="restart-btn" onclick="restartEmail()">Try Again</button>
+      <button class="restart-btn sec" onclick="goHub()">← Back to Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA — LEVEL 1 CAROUSEL
+   Categories: spoken greetings, spoken goodbyes,
+               written greetings, written goodbyes
+══════════════════════════════════════════════ */
+const carouselData = {
+  "🗣️ Spoken — Greetings": [
+    {en:"Good morning.",es:"Buenos días.",register:"formal",note:"Standard formal greeting before noon — office, meeting, phone call.",emoji:"☀️"},
+    {en:"Good afternoon.",es:"Buenas tardes.",register:"formal",note:"Formal greeting from midday until evening.",emoji:"🌤️"},
+    {en:"Good evening.",es:"Buenas noches. / Buenas tardes.",register:"formal",note:"Used in formal settings after approximately 6 pm.",emoji:"🌙"},
+    {en:"Hello.",es:"Hola. / Buenos días.",register:"neutral",note:"Safe in almost any context — professional yet approachable.",emoji:"🤝"},
+    {en:"How do you do?",es:"¿Cómo está usted?",register:"formal",note:"Very formal, British style — used at a first meeting.",emoji:"🎩"},
+    {en:"It's a pleasure to meet you.",es:"Es un placer conocerle.",register:"formal",note:"Perfect for formal introductions.",emoji:"✨"},
+    {en:"How are you?",es:"¿Cómo estás? / ¿Cómo está?",register:"neutral",note:"Appropriate in both formal and informal settings depending on tone.",emoji:"😊"},
+    {en:"Hi!",es:"¡Hola!",register:"informal",note:"Casual, friendly — friends, colleagues you know well.",emoji:"👋"},
+    {en:"Hey!",es:"¡Ey! / ¡Oye!",register:"informal",note:"Very casual — close friends or peers.",emoji:"😄"},
+    {en:"What's up?",es:"¿Qué hay? / ¿Qué tal?",register:"informal",note:"Colloquial — use only with friends.",emoji:"😎"},
+    {en:"Long time no see!",es:"¡Cuánto tiempo sin verte!",register:"informal",note:"When you haven't seen someone in a while.",emoji:"🤗"},
+    {en:"Look who it is!",es:"¡Mira quién está aquí!",register:"informal",note:"Warm, surprised greeting for someone unexpected.",emoji:"🎉"},
+    {en:"How have you been?",es:"¿Cómo has estado?",register:"neutral",note:"Friendly catch-up — works with acquaintances too.",emoji:"💬"},
+    {en:"Nice to see you again.",es:"Qué bueno verte de nuevo.",register:"neutral",note:"Warm but professional — reconnecting after some time.",emoji:"🌟"},
+    {en:"I'm glad you could make it.",es:"Me alegra que hayas podido venir.",register:"formal",note:"Often used by a host welcoming a guest.",emoji:"🏛️"},
+  ],
+  "🗣️ Spoken — Goodbyes": [
+    {en:"Goodbye.",es:"Adiós.",register:"neutral",note:"Universal, works in any setting.",emoji:"👋"},
+    {en:"Farewell.",es:"Que le vaya bien. / Hasta siempre.",register:"formal",note:"Very formal — often used in writing or speeches.",emoji:"🎩"},
+    {en:"It was a pleasure meeting you.",es:"Fue un placer conocerle.",register:"formal",note:"Perfect close to a formal first meeting.",emoji:"🤝"},
+    {en:"Have a good day.",es:"Que tenga un buen día.",register:"neutral",note:"Polite, appropriate in any setting.",emoji:"☀️"},
+    {en:"Have a good evening.",es:"Que tenga una buena tarde/noche.",register:"neutral",note:"Slightly more formal version after working hours.",emoji:"🌆"},
+    {en:"Take care.",es:"Cuídate. / Cuídese.",register:"neutral",note:"Warm farewell — formal or informal depending on tone.",emoji:"💛"},
+    {en:"See you soon.",es:"Hasta pronto.",register:"neutral",note:"Implies you will meet again in the near future.",emoji:"🔁"},
+    {en:"See you tomorrow.",es:"Hasta mañana.",register:"neutral",note:"Simple, everyday farewell among colleagues.",emoji:"📅"},
+    {en:"I look forward to our next meeting.",es:"Espero que nos volvamos a ver pronto.",register:"formal",note:"Professional close — shows enthusiasm for future contact.",emoji:"📋"},
+    {en:"It was great catching up.",es:"Qué bueno ponernos al día.",register:"neutral",note:"After a friendly conversation with someone you hadn't seen.",emoji:"😊"},
+    {en:"Bye!",es:"¡Adiós! / ¡Chao!",register:"informal",note:"Casual, everyday use.",emoji:"✌️"},
+    {en:"See ya!",es:"¡Hasta luego! / ¡Nos vemos!",register:"informal",note:"Very casual — among friends.",emoji:"😄"},
+    {en:"Catch you later!",es:"¡Ya nos vemos! / ¡Luego!",register:"informal",note:"Relaxed, colloquial farewell.",emoji:"😎"},
+    {en:"Later!",es:"¡Luego!",register:"informal",note:"Extremely casual — only with close friends.",emoji:"🤙"},
+    {en:"Take it easy!",es:"¡Tranquilo! / ¡Cuídate!",register:"informal",note:"Casual farewell showing warmth.",emoji:"🌿"},
+  ],
+  "✍️ Written — Greetings (Email / Letter)": [
+    {en:"Dear [Name],",es:"Estimado/a [Nombre],",register:"formal",note:"Standard formal email opener — always safe in professional contexts.",emoji:"📧"},
+    {en:"Dear Sir / Madam,",es:"Estimado señor / Estimada señora,",register:"formal",note:"Used when you don't know the recipient's name.",emoji:"📮"},
+    {en:"To Whom It May Concern,",es:"A quien corresponda,",register:"formal",note:"For letters of reference or when recipient is unknown.",emoji:"📋"},
+    {en:"Dear Hiring Team,",es:"Estimado equipo de selección,",register:"formal",note:"Job applications — when you don't have a specific contact.",emoji:"💼"},
+    {en:"Dear Dr. / Prof. [Name],",es:"Estimado Dr. / Prof. [Nombre],",register:"formal",note:"Always use professional titles when applicable.",emoji:"🎓"},
+    {en:"Dear All,",es:"Estimados todos,",register:"formal",note:"Formal group email opener.",emoji:"👥"},
+    {en:"Good morning / afternoon [Name],",es:"Buenos días / tardes [Nombre],",register:"neutral",note:"Warm but professional — common in workplace emails.",emoji:"☀️"},
+    {en:"Hello [Name],",es:"Hola [Nombre],",register:"neutral",note:"Friendly and professional — widely accepted in business.",emoji:"💬"},
+    {en:"Hi [Name],",es:"Hola [Nombre],",register:"informal",note:"Casual but acceptable among colleagues who know each other.",emoji:"😊"},
+    {en:"Hey [Name],",es:"Ey / Oye [Nombre],",register:"informal",note:"Very casual — only for close colleagues or friends.",emoji:"👋"},
+    {en:"Hope you're doing well,",es:"Espero que estés bien,",register:"neutral",note:"Warm opener — can follow a formal or informal salutation.",emoji:"🌟"},
+    {en:"I hope this email finds you well,",es:"Espero que este correo le encuentre bien,",register:"formal",note:"Classic formal email opener line.",emoji:"📨"},
+    {en:"Just a quick note to…",es:"Solo un mensaje rápido para…",register:"informal",note:"Casual opener for brief, friendly emails.",emoji:"📝"},
+    {en:"Thanks for getting back to me,",es:"Gracias por responder,",register:"neutral",note:"When replying to someone who responded to you.",emoji:"🙏"},
+    {en:"Following up on our conversation,",es:"En seguimiento a nuestra conversación,",register:"formal",note:"After a meeting or phone call — shows professionalism.",emoji:"🔄"},
+  ],
+  "✍️ Written — Closings (Email / Letter)": [
+    {en:"Yours sincerely,",es:"Atentamente, / Le saluda atentamente,",register:"formal",note:"Used when you KNOW the recipient's name. Classic formal closing.",emoji:"📜"},
+    {en:"Yours faithfully,",es:"Le saluda atentamente,",register:"formal",note:"Used when you DON'T know the recipient's name (e.g. Dear Sir/Madam).",emoji:"📮"},
+    {en:"Kind regards,",es:"Cordialmente, / Saludos cordiales,",register:"formal",note:"Widely used in professional emails — warm yet formal.",emoji:"🤝"},
+    {en:"Best regards,",es:"Saludos cordiales, / Atentamente,",register:"formal",note:"Common in international business correspondence.",emoji:"🌐"},
+    {en:"Warm regards,",es:"Con afecto, / Un saludo afectuoso,",register:"neutral",note:"Slightly warmer than 'Kind regards' — for clients you know.",emoji:"☀️"},
+    {en:"With appreciation,",es:"Con gratitud,",register:"formal",note:"Shows gratitude — suitable for thank-you emails.",emoji:"🙏"},
+    {en:"Respectfully,",es:"Respetuosamente,",register:"formal",note:"Very formal — often used in official or legal correspondence.",emoji:"⚖️"},
+    {en:"With best wishes,",es:"Con los mejores deseos,",register:"neutral",note:"Friendly and professional — great for seasonal messages.",emoji:"🌟"},
+    {en:"Looking forward to hearing from you,",es:"Quedo a la espera de su respuesta,",register:"formal",note:"Shows you expect a reply — professional and direct.",emoji:"📬"},
+    {en:"Please don't hesitate to contact me,",es:"No dude en contactarme,",register:"formal",note:"Invites further communication — polite and open.",emoji:"📞"},
+    {en:"Best,",es:"Saludos,",register:"neutral",note:"Short, professional — very common in international emails.",emoji:"✉️"},
+    {en:"Thanks,",es:"¡Gracias,",register:"informal",note:"Casual and warm — fine for friendly workplace emails.",emoji:"😊"},
+    {en:"Cheers,",es:"¡Saludos! / ¡Hasta pronto!",register:"informal",note:"Casual British-style closing — informal colleagues or friends.",emoji:"🥂"},
+    {en:"Take care,",es:"Cuídate,",register:"informal",note:"Warm, personal — friends or close work relationships.",emoji:"💛"},
+    {en:"Talk soon,",es:"Hablamos pronto,",register:"informal",note:"Implies ongoing friendly contact.",emoji:"💬"},
+    {en:"Speak soon,",es:"Hablamos pronto,",register:"informal",note:"Same warmth as 'Talk soon' — slightly more British.",emoji:"📱"},
+    {en:"Until next time,",es:"Hasta la próxima,",register:"neutral",note:"Friendly close implying future meetings or contact.",emoji:"🔁"},
+    {en:"Have a great day,",es:"Que tengas un excelente día,",register:"neutral",note:"Warm closing — fine in workplace and personal emails.",emoji:"☀️"},
+  ]
+};
+
+/* ══════════════════════════════════════════════
+   DATA — LEVEL 2 CONVERSATION SIMULATOR
+   Each scene has: situation, chat steps
+   Each step: who speaks (other/user), text, options[], note
+══════════════════════════════════════════════ */
+const simData = [
+  {
+    label:"💼 Job Interview",
+    scene:"office",
+    situation:"You have arrived at a job interview at a law firm. Ms. Harper, the HR director, greets you in the reception area.",
+    ctx:"Formal — first meeting with a senior professional.",
+    steps:[
+      {who:"other",name:"Ms. Harper",text:"Good morning. You must be the candidate for the associate position. I'm Ms. Harper.",es:"Buenos días. Usted debe ser el candidato para el puesto de asociado. Soy la Sra. Harper."},
+      {who:"user",prompt:"You greet her formally.",note:"✅ Always respond with matching formality and introduce yourself.",trayLabel:"How do you greet Ms. Harper?",
+       options:[
+         {text:"Good morning, Ms. Harper. It's a pleasure to meet you. I'm [Name].",es:"Buenos días, Sra. Harper. Es un placer conocerle. Soy [Nombre].",correct:true},
+         {text:"Hey! Nice to meet you, I'm [Name]!",es:"¡Ey! ¡Encantado de conocerla, soy [Nombre]!",correct:false},
+         {text:"Hi there! Call me [Name].",es:"¡Hola! Llámame [Nombre].",correct:false},
+         {text:"Yo! What's up, Ms. H?",es:"¡Ey! ¿Qué hay, Sra. H?",correct:false},
+       ]},
+      {who:"other",name:"Ms. Harper",text:"The pleasure is mine. Please, follow me to the meeting room.",es:"El placer es mío. Por favor, sígame a la sala de reuniones."},
+      {who:"user",prompt:"The interview ends successfully. You say goodbye.",note:"✅ A formal farewell includes thanks and a reference to next steps.",trayLabel:"How do you close the meeting?",
+       options:[
+         {text:"Thank you for your time, Ms. Harper. I look forward to hearing from you.",es:"Gracias por su tiempo, Sra. Harper. Quedo a la espera de su respuesta.",correct:true},
+         {text:"Later! Hope to hear from ya soon!",es:"¡Hasta luego! ¡Espero saber de ti pronto!",correct:false},
+         {text:"Cheers, was great chatting!",es:"¡Chao, estuvo genial charlar!",correct:false},
+         {text:"Bye bye! This was so fun!",es:"¡Bye bye! ¡Esto fue muy divertido!",correct:false},
+       ]},
+      {who:"other",name:"Ms. Harper",text:"Likewise. We'll be in touch by the end of the week. Have a good day.",es:"Igualmente. Nos pondremos en contacto antes de que acabe la semana. Que tenga un buen día."},
+    ]
+  },
+  {
+    label:"☕ Running into a Friend",
+    scene:"street",
+    situation:"You are walking through the market and you spot an old university friend, Carlos, you haven't seen in over a year.",
+    ctx:"Informal — close friend, casual public setting.",
+    steps:[
+      {who:"other",name:"Carlos",text:"Oh wow, look who it is! I was just thinking about you!",es:"¡Vaya! ¡Mira quién está aquí! ¡Justo estaba pensando en ti!"},
+      {who:"user",prompt:"You greet him casually and show your surprise.",note:"✅ Match his casual energy — warm and spontaneous.",trayLabel:"How do you greet Carlos?",
+       options:[
+         {text:"Good afternoon. What a coincidence to meet you here.",es:"Buenas tardes. Qué coincidencia encontrarte aquí.",correct:false},
+         {text:"Hey! Oh my gosh, it's been forever! How are you?",es:"¡Ey! ¡Dios mío, cuánto tiempo! ¿Cómo estás?",correct:true},
+         {text:"Greetings, Carlos. I trust you are well.",es:"Saludos, Carlos. Espero que estés bien.",correct:false},
+         {text:"Good morning, Carlos. It is lovely to see you.",es:"Buenos días, Carlos. Es un placer verte.",correct:false},
+       ]},
+      {who:"other",name:"Carlos",text:"Same! I'm great, thanks! We definitely need to catch up properly. Coffee sometime?",es:"¡Yo también! ¡Estoy genial, gracias! Tenemos que ponernos al día en condiciones. ¿Un café algún día?"},
+      {who:"user",prompt:"You agree and say a casual goodbye.",note:"✅ Keep it warm and energetic — promise to meet soon.",trayLabel:"How do you wrap up and say bye?",
+       options:[
+         {text:"Indeed. I shall arrange a meeting at your earliest convenience.",es:"En efecto. Organizaré un encuentro cuando le venga bien.",correct:false},
+         {text:"Totally! Let's not leave it another year! I'll text you, take care!",es:"¡Totalmente! ¡Que no pase otro año! Te mando un mensaje, ¡cuídate!",correct:true},
+         {text:"Farewell, Carlos. Until our next encounter.",es:"Hasta luego, Carlos. Hasta nuestro próximo encuentro.",correct:false},
+         {text:"Certainly. I will contact you to arrange a suitable time.",es:"Por supuesto. Me pondré en contacto para acordar un momento adecuado.",correct:false},
+       ]},
+    ]
+  },
+  {
+    label:"🏢 Business Conference — Networking",
+    scene:"conference",
+    situation:"You are at an industry conference. During the coffee break you approach Dr. Reyes, a senior researcher you admire but have never met.",
+    ctx:"Formal — professional first meeting, networking context.",
+    steps:[
+      {who:"user",prompt:"You approach Dr. Reyes and introduce yourself.",note:"✅ Start with a formal greeting + your name + a genuine compliment about their work.",trayLabel:"How do you open the conversation?",
+       options:[
+         {text:"Good afternoon, Dr. Reyes. I'm [Name] — I really admired your keynote presentation.",es:"Buenas tardes, Dr. Reyes. Soy [Nombre] — su ponencia me pareció realmente admirable.",correct:true},
+         {text:"Hey hey! Great talk up there! I'm [Name]!",es:"¡Ey ey! ¡Menudo discurso! ¡Soy [Nombre]!",correct:false},
+         {text:"Hi, what's up? Loved your speech, so cool!",es:"Hola, ¿qué hay? ¡Me encantó tu discurso, qué chulo!",correct:false},
+         {text:"Excuse me, are you that speaker? Nice!",es:"Disculpe, ¿es usted el ponente? ¡Qué bien!",correct:false},
+       ]},
+      {who:"other",name:"Dr. Reyes",text:"Thank you very much. It's a pleasure to meet you, [Name]. Are you presenting at the conference?",es:"Muchas gracias. Es un placer conocerle, [Nombre]. ¿Usted también presenta en la conferencia?"},
+      {who:"user",prompt:"You answer and close the conversation professionally.",note:"✅ Close formally — express interest in future contact.",trayLabel:"How do you say goodbye after networking?",
+       options:[
+         {text:"I'm just attending this year. It was a real pleasure meeting you, Dr. Reyes. I hope we can stay in touch.",es:"Este año solo asisto como participante. Fue un verdadero placer conocerle, Dr. Reyes. Espero que podamos mantenernos en contacto.",correct:true},
+         {text:"Nope, just here to chill! Catch ya around!",es:"¡No, solo vine a relajarme! ¡Nos vemos por ahí!",correct:false},
+         {text:"Yeah no, just watching. See ya!",es:"No, solo mirando. ¡Hasta luego!",correct:false},
+         {text:"I'm just here. Ok bye then!",es:"Solo estoy aquí. ¡Ok, adiós!",correct:false},
+       ]},
+    ]
+  },
+  {
+    label:"📞 Formal Phone Call",
+    scene:"phone",
+    situation:"You call City Hospital to book an appointment with Dr. Flores. The receptionist answers.",
+    ctx:"Formal — phone call to a professional office.",
+    steps:[
+      {who:"other",name:"Receptionist",text:"Good morning, City Hospital. How may I help you?",es:"Buenos días, Hospital Municipal. ¿En qué le puedo ayudar?"},
+      {who:"user",prompt:"You respond formally and state your reason for calling.",note:"✅ Match their professional tone — greet and state your request clearly.",trayLabel:"How do you open the call?",
+       options:[
+         {text:"Good morning. I'd like to schedule an appointment with Dr. Flores, please.",es:"Buenos días. Me gustaría programar una cita con el Dr. Flores, por favor.",correct:true},
+         {text:"Hey, yeah, I need to see a doc asap.",es:"Ey, sí, necesito ver a un médico cuanto antes.",correct:false},
+         {text:"Hi there! Can I get an appointment or what?",es:"¡Hola! ¿Me pueden dar una cita o qué?",correct:false},
+         {text:"Sup. Do you have any slots today?",es:"¿Qué tal? ¿Tienen algún hueco hoy?",correct:false},
+       ]},
+      {who:"other",name:"Receptionist",text:"Of course. I can offer you Thursday at 10 am. Does that work for you?",es:"Por supuesto. Le puedo ofrecer el jueves a las 10. ¿Le viene bien?"},
+      {who:"user",prompt:"You confirm and end the call politely.",note:"✅ Always close a formal call with a thank you and a polite goodbye.",trayLabel:"How do you close the call?",
+       options:[
+         {text:"Thursday at 10 works perfectly. Thank you very much. Have a good day.",es:"El jueves a las 10 me viene perfecto. Muchas gracias. Que tenga un buen día.",correct:true},
+         {text:"Yeah cool, Thursday. Later!",es:"Sí, guay, el jueves. ¡Luego!",correct:false},
+         {text:"Ok ok, Thursday. Bye bye!",es:"Ok, ok, el jueves. ¡Bye bye!",correct:false},
+         {text:"Sure. See ya Thursday then!",es:"Claro. ¡Nos vemos el jueves!",correct:false},
+       ]},
+    ]
+  },
+  {
+    label:"🎉 Meeting a Friend's Partner",
+    scene:"street",
+    situation:"Your close friend Sam introduces you to their new partner, Alex, at a casual dinner.",
+    ctx:"Semi-formal — first meeting but relaxed social setting.",
+    steps:[
+      {who:"other",name:"Sam",text:"Hey! I want you to meet Alex — we've been together for three months now!",es:"¡Ey! Quiero presentarte a Alex — llevamos tres meses juntos."},
+      {who:"user",prompt:"You greet Alex warmly but appropriately for a first meeting.",note:"✅ First meetings deserve a warm but respectful greeting — not too formal, not too slangy.",trayLabel:"How do you greet Alex?",
+       options:[
+         {text:"Nice to meet you, Alex! Sam has told me so much about you!",es:"¡Encantado/a de conocerte, Alex! ¡Sam me ha hablado mucho de ti!",correct:true},
+         {text:"Good evening, Alex. A pleasure to make your acquaintance.",es:"Buenas noches, Alex. Un placer conocerle.",correct:false},
+         {text:"Yo! What's good, Alex?",es:"¡Ey! ¿Qué hay, Alex?",correct:false},
+         {text:"Sup Alex. Cool to meet ya I guess.",es:"¿Qué hay, Alex? Bien conocerte, supongo.",correct:false},
+       ]},
+      {who:"other",name:"Alex",text:"Same here! Sam is always talking about you too. This is going to be a fun evening!",es:"¡Igualmente! Sam también habla mucho de ti. ¡Esta va a ser una velada genial!"},
+      {who:"user",prompt:"The dinner ends. You say goodbye to Alex warmly.",note:"✅ End on a warm, friendly note — you'll likely see them again.",trayLabel:"How do you say goodbye to Alex?",
+       options:[
+         {text:"Farewell, Alex. I trust we shall meet again in due course.",es:"Hasta luego, Alex. Confío en que nos volvamos a ver en su momento.",correct:false},
+         {text:"It was really great meeting you, Alex! Hope to see you again soon!",es:"¡Fue genial conocerte, Alex! ¡Espero verte de nuevo pronto!",correct:true},
+         {text:"Later dude, was cool.",es:"¡Luego tío, estuvo guay.",correct:false},
+         {text:"Bye. Nice meeting you or whatever.",es:"Adiós. Fue interesante conocerte o lo que sea.",correct:false},
+       ]},
+    ]
+  },
+  {
+    label:"🏥 End of Doctor's Appointment",
+    scene:"office",
+    situation:"Your appointment with Dr. Kim has finished. She has given you advice and a prescription.",
+    ctx:"Formal — professional close to a medical consultation.",
+    steps:[
+      {who:"other",name:"Dr. Kim",text:"So, take one tablet twice a day with food, and come back in two weeks if symptoms persist.",es:"Entonces, tome un comprimido dos veces al día con comida, y vuelva en dos semanas si persisten los síntomas."},
+      {who:"user",prompt:"You close the appointment formally.",note:"✅ Thank the doctor clearly — formal and respectful.",trayLabel:"How do you end the appointment?",
+       options:[
+         {text:"Thank you so much, Dr. Kim. I'll follow your advice. Have a good day.",es:"Muchas gracias, Dra. Kim. Seguiré sus indicaciones. Que tenga un buen día.",correct:true},
+         {text:"Cool, cheers doc! Later!",es:"¡Genial, gracias doc! ¡Luego!",correct:false},
+         {text:"Ok thanks bye.",es:"Ok gracias adiós.",correct:false},
+         {text:"Yeah yeah got it, see ya!",es:"Sí sí, entendido, ¡hasta luego!",correct:false},
+       ]},
+      {who:"other",name:"Dr. Kim",text:"You're welcome. Take care of yourself and don't hesitate to call if you have any questions.",es:"De nada. Cuídese y no dude en llamar si tiene alguna pregunta."},
+    ]
+  },
+];
+
+/* ══════════════════════════════════════════════
+   DATA — LEVEL 3 EMAILS
+   Expanded options: many more greetings/closings to choose from
+══════════════════════════════════════════════ */
+const emailData = [
+  {
+    from:"james.walker@globalbank.com", to:"sarah.chen@globalbank.com",
+    subject:"Q3 Financial Report — Review Request",
+    situation:"🏦 James, a senior analyst, is writing to his manager Ms. Chen to request feedback on the Q3 financial report.",
+    body:`[GREETING] Ms. Chen,\n\nI hope this message finds you well. I am writing to request your review of the Q3 financial report, which I have attached for your consideration.\n\nCould you please let me know if you have any feedback by Friday?\n\n[CLOSING]\nJames Walker\nSenior Analyst`,
+    greetingOptions:[
+      {text:"Dear",es:"Estimada",correct:true},
+      {text:"Good morning",es:"Buenos días",correct:true},
+      {text:"Hello",es:"Hola",correct:false},
+      {text:"Hi",es:"Hola (informal)",correct:false},
+      {text:"Hey",es:"Ey / Oye",correct:false},
+      {text:"To Whom It May Concern",es:"A quien corresponda",correct:false},
+    ],
+    closingOptions:[
+      {text:"Kind regards,",es:"Cordialmente,",correct:true},
+      {text:"Best regards,",es:"Saludos cordiales,",correct:true},
+      {text:"Yours sincerely,",es:"Atentamente,",correct:true},
+      {text:"With best wishes,",es:"Con los mejores deseos,",correct:true},
+      {text:"Cheers,",es:"¡Salud!",correct:false},
+      {text:"Thanks!",es:"¡Gracias!",correct:false},
+      {text:"Later,",es:"Luego,",correct:false},
+      {text:"Take care,",es:"Cuídate,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ In a formal workplace email, \"Dear\" or \"Good morning [Name]\" are both excellent choices.",
+    explanationC:"✅ Any of the formal closings work here — \"Kind regards\", \"Best regards\", \"Yours sincerely\", or \"With best wishes\"."
+  },
+  {
+    from:"mia.santos@studio.net", to:"dan.price@studio.net",
+    subject:"Project update + quick question 🎉",
+    situation:"☕ Mia and Dan are close colleagues and friends. She is sending a quick informal update about their design project.",
+    body:`[GREETING] Dan!\n\nQuick update — we finished the design phase yesterday, which is awesome 🎉\n\nCan you share the latest client notes when you get a chance? No rush!\n\n[CLOSING]\nMia`,
+    greetingOptions:[
+      {text:"Hey",es:"Ey / Oye",correct:true},
+      {text:"Hi",es:"Hola",correct:true},
+      {text:"Hello",es:"Hola",correct:false},
+      {text:"Dear Mr. Price,",es:"Estimado Sr. Price,",correct:false},
+      {text:"Good afternoon,",es:"Buenas tardes,",correct:false},
+      {text:"To Whom It May Concern,",es:"A quien corresponda,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Thanks!",es:"¡Gracias!",correct:true},
+      {text:"Cheers,",es:"¡Salud!",correct:true},
+      {text:"Talk soon,",es:"Hablamos pronto,",correct:true},
+      {text:"Best,",es:"Saludos,",correct:true},
+      {text:"Take care,",es:"Cuídate,",correct:true},
+      {text:"Yours faithfully,",es:"Le saluda atentamente,",correct:false},
+      {text:"Respectfully,",es:"Respetuosamente,",correct:false},
+      {text:"With appreciation,",es:"Con gratitud,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ \"Hey\" or \"Hi\" [Name] are perfect for casual emails between close colleagues.",
+    explanationC:"✅ Any warm informal closing works here — \"Thanks!\", \"Cheers,\", \"Talk soon,\", \"Best,\" or \"Take care,\"."
+  },
+  {
+    from:"alex.ruiz@mail.com", to:"hr@brighton-law.co.uk",
+    subject:"Application for Legal Associate Position — Ref: LA2025",
+    situation:"⚖️ Alex is applying for a job at a prestigious law firm. They have never contacted this HR department before.",
+    body:`[GREETING]\n\nI am writing to apply for the position of Legal Associate (Ref: LA2025), as advertised on your company website.\n\nI have attached my CV and cover letter for your review. I would welcome the opportunity to discuss how my experience aligns with the role.\n\n[CLOSING]\nAlex Ruiz`,
+    greetingOptions:[
+      {text:"Dear Hiring Team,",es:"Estimado equipo de selección,",correct:true},
+      {text:"Dear Sir / Madam,",es:"Estimado señor / señora,",correct:true},
+      {text:"To Whom It May Concern,",es:"A quien corresponda,",correct:true},
+      {text:"Hello everyone,",es:"Hola a todos,",correct:false},
+      {text:"Hi there,",es:"Hola, ¿qué tal?",correct:false},
+      {text:"Hey HR team,",es:"Ey, equipo de RRHH,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Yours faithfully,",es:"Le saluda atentamente,",correct:true},
+      {text:"Kind regards,",es:"Cordialmente,",correct:true},
+      {text:"Best regards,",es:"Saludos cordiales,",correct:true},
+      {text:"Respectfully,",es:"Respetuosamente,",correct:true},
+      {text:"Talk soon!",es:"¡Hablamos pronto!",correct:false},
+      {text:"Cheers,",es:"¡Salud!",correct:false},
+      {text:"Bye for now,",es:"Hasta pronto,",correct:false},
+      {text:"Take care,",es:"Cuídate,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ When the recipient is unknown, \"Dear Sir/Madam\", \"To Whom It May Concern\", or \"Dear Hiring Team\" are all correct choices.",
+    explanationC:"✅ \"Yours faithfully\" is the classic choice when you used Dear Sir/Madam. \"Kind regards\" or \"Best regards\" also work well."
+  },
+  {
+    from:"prof.williams@university.edu", to:"t.nguyen@university.edu",
+    subject:"RE: Extension Request — Final Essay",
+    situation:"📚 Professor Williams is replying to student Tom Nguyen's extension request. This email is written by the professor.",
+    body:`[GREETING] Mr. Nguyen,\n\nThank you for your message regarding your final essay. I understand that unforeseen circumstances can arise during the semester.\n\nI am prepared to grant a 48-hour extension. Please submit your work no later than Sunday at midnight.\n\n[CLOSING]\nProfessor Williams`,
+    greetingOptions:[
+      {text:"Dear",es:"Estimado",correct:true},
+      {text:"Hello",es:"Hola",correct:false},
+      {text:"Hi Tom,",es:"Hola Tom,",correct:false},
+      {text:"Hey Tom,",es:"¡Ey Tom!",correct:false},
+      {text:"Good morning",es:"Buenos días",correct:true},
+      {text:"Yo,",es:"Ey,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Yours sincerely,",es:"Atentamente,",correct:true},
+      {text:"Kind regards,",es:"Cordialmente,",correct:true},
+      {text:"Best regards,",es:"Saludos cordiales,",correct:true},
+      {text:"With appreciation,",es:"Con gratitud,",correct:true},
+      {text:"Hugs,",es:"Abrazos,",correct:false},
+      {text:"Cya,",es:"Hasta luego,",correct:false},
+      {text:"Cheers,",es:"¡Salud!",correct:false},
+      {text:"Later,",es:"Luego,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ Professors use \"Dear Mr./Ms. [Last Name]\" or \"Good morning [Name]\" — maintaining professional distance.",
+    explanationC:"✅ Any formal closing works: \"Yours sincerely\", \"Kind regards\", \"Best regards\", or \"With appreciation\"."
+  },
+  {
+    from:"lisa.m@friends.net", to:"kate.h@friends.net",
+    subject:"Weekend plans?? 🙌🏖️",
+    situation:"🎉 Lisa is emailing her best friend Kate about a spontaneous weekend beach trip. Totally casual and excited!",
+    body:`[GREETING] Kate!\n\nSo I found this amazing beach spot about an hour away — what do you say we go Saturday?? We could grab food after!\n\nLet me know if you're in. Can't wait!!\n\n[CLOSING]\nLisa 🌊`,
+    greetingOptions:[
+      {text:"Hey",es:"Ey / Oye",correct:true},
+      {text:"Hi",es:"Hola",correct:true},
+      {text:"OMG hi",es:"¡Dios mío, hola!",correct:true},
+      {text:"Dear Ms. Harrison,",es:"Estimada Sra. Harrison,",correct:false},
+      {text:"Good afternoon,",es:"Buenas tardes,",correct:false},
+      {text:"To Whom It May Concern,",es:"A quien corresponda,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Best wishes,",es:"Con cariño,",correct:true},
+      {text:"Talk soon,",es:"Hablamos pronto,",correct:true},
+      {text:"Love,",es:"Con amor,",correct:true},
+      {text:"Hugs,",es:"Abrazos,",correct:true},
+      {text:"Can't wait!",es:"¡No puedo esperar!",correct:true},
+      {text:"Yours faithfully,",es:"Le saluda atentamente,",correct:false},
+      {text:"Respectfully,",es:"Respetuosamente,",correct:false},
+      {text:"Kind regards,",es:"Cordialmente,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ Anything warm and casual works — \"Hey\", \"Hi\", or even \"OMG hi\" are all perfect between close friends.",
+    explanationC:"✅ \"Best wishes\", \"Talk soon\", \"Love\", \"Hugs\" — any warm, friendly closing fits this email."
+  },
+  {
+    from:"n.patel@techstartup.io", to:"c.morgan@enterprise.com",
+    subject:"Following Up — Product Demo Last Tuesday",
+    situation:"🤝 Neha from a tech startup is following up with a potential client, Chris Morgan, after a product demo they gave last week. They have met once before.",
+    body:`[GREETING] Chris,\n\nThank you again for taking the time to see our product demo last Tuesday. It was great to meet you and the team.\n\nI wanted to follow up and see if you had any questions or would like to arrange a second conversation.\n\n[CLOSING]\nNeha Patel\nAccount Executive — TechStartup`,
+    greetingOptions:[
+      {text:"Dear",es:"Estimado/a",correct:true},
+      {text:"Hello",es:"Hola",correct:true},
+      {text:"Hi",es:"Hola",correct:true},
+      {text:"Good morning",es:"Buenos días",correct:true},
+      {text:"Hey",es:"Ey / Oye",correct:false},
+      {text:"To Whom It May Concern,",es:"A quien corresponda,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Kind regards,",es:"Cordialmente,",correct:true},
+      {text:"Best regards,",es:"Saludos cordiales,",correct:true},
+      {text:"Warm regards,",es:"Con afecto,",correct:true},
+      {text:"Looking forward to hearing from you,",es:"Quedo a la espera de su respuesta,",correct:true},
+      {text:"Best,",es:"Saludos,",correct:true},
+      {text:"With appreciation,",es:"Con gratitud,",correct:true},
+      {text:"Laters,",es:"Hasta luego (muy informal),",correct:false},
+      {text:"Cheers,",es:"¡Salud!",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ Since you've met before, \"Hello\", \"Hi\", \"Dear\", or \"Good morning\" [Name] all work — professional yet warm.",
+    explanationC:"✅ Many options work here! \"Kind/Best/Warm regards\", \"Looking forward to hearing from you\", \"Best,\" or \"With appreciation\"."
+  },
+  {
+    from:"t.brooks@company.com", to:"team@company.com",
+    subject:"Team Lunch — This Friday! 🍕",
+    situation:"🎊 Tom, a team leader, is sending a fun, casual email to his entire team about a team lunch he is organizing.",
+    body:`[GREETING] team,\n\nExciting news — I'm treating everyone to lunch this Friday at Napoli's at 12:30.\n\nNo agenda, no laptops — just good food and good company! Hope to see you all there.\n\n[CLOSING]\nTom`,
+    greetingOptions:[
+      {text:"Hey",es:"¡Ey!",correct:true},
+      {text:"Hi",es:"Hola",correct:true},
+      {text:"Hello",es:"Hola",correct:true},
+      {text:"Dear All,",es:"Estimados todos,",correct:false},
+      {text:"To Whom It May Concern,",es:"A quien corresponda,",correct:false},
+      {text:"Good afternoon,",es:"Buenas tardes,",correct:false},
+    ],
+    closingOptions:[
+      {text:"Cheers,",es:"¡Salud!",correct:true},
+      {text:"Best,",es:"Saludos,",correct:true},
+      {text:"See you Friday!",es:"¡Nos vemos el viernes!",correct:true},
+      {text:"Talk soon,",es:"Hablamos pronto,",correct:true},
+      {text:"Yours sincerely,",es:"Atentamente,",correct:false},
+      {text:"Respectfully,",es:"Respetuosamente,",correct:false},
+      {text:"Yours faithfully,",es:"Le saluda atentamente,",correct:false},
+      {text:"With appreciation,",es:"Con gratitud,",correct:false},
+    ],
+    multiCorrect:true,
+    explanationG:"✅ \"Hey team!\", \"Hi team!\" or \"Hello team!\" are all natural for a casual internal team email.",
+    explanationC:"✅ \"Cheers\", \"Best\", \"See you Friday!\" or \"Talk soon\" — keep it fun and light!"
+  },
+];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+const STATE = {
+  level1Done: false, level2Done: false,
+  simIdx:0, simStepIdx:0, simCorrect:0, simWrong:0, simAnswered:false,
+  emIdx:0, emCorrect:0, emWrong:0, emGAnswered:false, emCAnswered:false,
+  emFbMessages:[],
+};
+
+/* ══════════════════════════════════════════════
+   HUB / NAV
+══════════════════════════════════════════════ */
+function goHub(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('hub').style.display='block';
+  updateLevelCards();
+}
+function goLevel(n){
+  if(n===2&&!STATE.level1Done){shake('lc-2');return;}
+  if(n===3&&!STATE.level2Done){shake('lc-3');return;}
+  document.getElementById('hub').style.display='none';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('screen-'+n).classList.add('visible');
+  if(n===1) renderCarousels();
+  if(n===2) renderSim();
+  if(n===3) renderEmail();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function shake(id){
+  const el=document.getElementById(id);
+  el.style.animation='shake .4s ease';
+  setTimeout(()=>el.style.animation='',500);
+}
+function updateLevelCards(){
+  if(STATE.level1Done){
+    document.getElementById('lc-2').classList.remove('locked');
+    document.getElementById('lc-2').querySelector('.lock-badge')?.remove();
+  }
+  if(STATE.level2Done){
+    document.getElementById('lc-3').classList.remove('locked');
+    document.getElementById('lc-3').querySelector('.lock-badge')?.remove();
+  }
+  if(STATE.level1Done) document.getElementById('lc-1').classList.add('done');
+  if(STATE.level2Done) document.getElementById('lc-2').classList.add('done');
+}
+function finishLevel1(){
+  STATE.level1Done=true;
+  updateLevelCards();
+  goHub();
+  confettiBurst();
+}
+function finishLevel2(){
+  STATE.level2Done=true;
+  updateLevelCards();
+  goLevel(3);
+}
+
+/* ══════════════════════════════════════════════
+   LEVEL 1 — CAROUSELS
+══════════════════════════════════════════════ */
+function renderCarousels(){
+  const wrap=document.getElementById('carousel-wrap');
+  wrap.innerHTML='';
+  Object.entries(carouselData).forEach(([cat,slides])=>{
+    const catId='cat-'+Math.random().toString(36).slice(2,7);
+    const div=document.createElement('div');
+    div.className='carousel-category';
+    div.innerHTML=`
+      <div class="cat-title">${cat}</div>
+      <div class="carousel-track-wrap">
+        <div class="carousel-track" id="track-${catId}">
+          ${slides.map(s=>`
+            <div class="carousel-slide">
+              <div class="cs-emoji">${s.emoji}</div>
+              <div class="cs-en">${s.en}</div>
+              <div class="cs-es">${s.es}</div>
+              <div class="cs-register ${s.register}">${s.register}</div>
+              <div class="cs-note">${s.note}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="carousel-nav">
+        <button id="prev-${catId}" onclick="carousel('${catId}',-1)" disabled>&#8592;</button>
+        <div class="carousel-dots" id="dots-${catId}">
+          ${slides.map((_,i)=>`<span class="${i===0?'active':''}" onclick="carousel('${catId}',null,${i})"></span>`).join('')}
+        </div>
+        <button id="next-${catId}" onclick="carousel('${catId}',1)">&#8594;</button>
+        <span class="carousel-counter" id="cnt-${catId}">1 / ${slides.length}</span>
+      </div>`;
+    wrap.appendChild(div);
+    // store index
+    div.dataset.idx='0';
+    div.dataset.total=slides.length;
+    div.dataset.id=catId;
+  });
+}
+
+function carousel(catId, dir, jumpTo){
+  const track=document.getElementById('track-'+catId);
+  const cat=track.closest('.carousel-category');
+  let idx=parseInt(cat.dataset.idx);
+  const total=parseInt(cat.dataset.total);
+  if(jumpTo!==undefined) idx=jumpTo;
+  else idx=Math.max(0,Math.min(total-1,idx+dir));
+  cat.dataset.idx=idx;
+  track.style.transform=`translateX(-${idx*100}%)`;
+  // dots
+  document.querySelectorAll(`#dots-${catId} span`).forEach((d,i)=>d.classList.toggle('active',i===idx));
+  // counter
+  document.getElementById('cnt-'+catId).textContent=`${idx+1} / ${total}`;
+  // buttons
+  document.getElementById('prev-'+catId).disabled=idx===0;
+  document.getElementById('next-'+catId).disabled=idx===total-1;
+}
+
+/* ══════════════════════════════════════════════
+   LEVEL 2 — SIMULATOR
+══════════════════════════════════════════════ */
+function renderSim(){
+  STATE.simStepIdx=0; STATE.simAnswered=false;
+  const total=simData.length;
+  const idx=STATE.simIdx;
+  updBar('sim',STATE.simCorrect,STATE.simWrong,idx+1,total,idx/total);
+  document.getElementById('sim-total').textContent=total;
+  if(idx>=total){showSimResults();return;}
+  const scene=simData[idx];
+
+  document.getElementById('sim-situation').innerHTML=`
+    <div class="sim-situation">
+      <div class="sit-label">${scene.label}</div>
+      <div class="sit-text">${scene.situation}</div>
+      <div class="sit-ctx">${scene.ctx}</div>
+    </div>`;
+
+  document.getElementById('sim-chat').innerHTML='';
+  document.getElementById('sim-tray').innerHTML='';
+  document.getElementById('sim-fb').className='sim-feedback';
+  document.getElementById('sim-next').className='next-btn';
+  document.getElementById('sim-results').style.display='none';
+
+  runSimStep();
+}
+
+function runSimStep(){
+  const scene=simData[STATE.simIdx];
+  const step=scene.steps[STATE.simStepIdx];
+  if(!step){
+    // scene done
+    STATE.simStepIdx=0;
+    document.getElementById('sim-tray-label').textContent='';
+    document.getElementById('sim-tray').innerHTML='';
+    document.getElementById('sim-next').className='next-btn show';
+    document.getElementById('sim-next').textContent=STATE.simIdx+1>=simData.length?'See Results →':'Next Scene →';
+    return;
+  }
+
+  const chat=document.getElementById('sim-chat');
+
+  if(step.who==='other'){
+    // Add other's bubble
+    const bub=document.createElement('div');
+    bub.className='bubble other';
+    bub.setAttribute('data-name',step.name);
+    bub.innerHTML=`${step.text}<div class="bub-es">${step.es}</div>`;
+    chat.appendChild(bub);
+    // advance to next step
+    STATE.simStepIdx++;
+    setTimeout(runSimStep,200);
+  } else {
+    // user turn — show placeholder
+    const placeholder=document.createElement('div');
+    placeholder.className='bubble placeholder';
+    placeholder.id='sim-placeholder';
+    placeholder.textContent='Your response…';
+    chat.appendChild(placeholder);
+
+    // populate tray
+    const tray=document.getElementById('sim-tray');
+    tray.innerHTML='';
+    document.getElementById('sim-tray-label').textContent=step.trayLabel||'Choose your response:';
+    document.getElementById('sim-fb').className='sim-feedback';
+    const opts=[...step.options].sort(()=>Math.random()-.5);
+    opts.forEach(o=>{
+      const btn=document.createElement('button');
+      btn.className='tray-btn';
+      btn.dataset.correct=o.correct?'1':'0';
+      btn.dataset.es=o.es;
+      btn.textContent=o.text;
+      btn.onclick=()=>pickSimOption(btn,step);
+      tray.appendChild(btn);
+    });
+    STATE.simAnswered=false;
+  }
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function pickSimOption(btn, step){
+  if(STATE.simAnswered)return;
+  STATE.simAnswered=true;
+  const correct=btn.dataset.correct==='1';
+  const es=btn.dataset.es;
+
+  // Replace placeholder with real bubble
+  const placeholder=document.getElementById('sim-placeholder');
+  if(placeholder){
+    const bub=document.createElement('div');
+    bub.className='bubble user '+(correct?'correct':'wrong');
+    bub.innerHTML=`${btn.textContent}<div class="bub-es">${es}</div>`;
+    placeholder.replaceWith(bub);
+  }
+
+  // Disable tray
+  document.querySelectorAll('.tray-btn').forEach(b=>{
+    b.classList.add('disabled');
+    if(b.dataset.correct==='1') b.classList.add('show-correct');
+  });
+  btn.classList.remove('show-correct');
+  btn.classList.add(correct?'selected-correct':'selected-wrong');
+
+  const fb=document.getElementById('sim-fb');
+  if(correct){
+    STATE.simCorrect++;
+    fb.className='sim-feedback correct-fb show';
+    fb.innerHTML=`<strong>✅ ¡Correcto!</strong> ${step.note}`;
+    confettiBurst();
+  } else {
+    STATE.simWrong++;
+    fb.className='sim-feedback wrong-fb show';
+    fb.innerHTML=`<strong>❌ Not quite.</strong> ${step.note}`;
+  }
+  updBar('sim',STATE.simCorrect,STATE.simWrong,STATE.simIdx+1,simData.length,STATE.simIdx/simData.length);
+  document.getElementById('sim-next').className='next-btn show';
+  document.getElementById('sim-next').textContent='Continue →';
+}
+
+function simNext(){
+  const scene=simData[STATE.simIdx];
+  document.getElementById('sim-fb').className='sim-feedback';
+  document.getElementById('sim-next').className='next-btn';
+
+  // If the current step was a user step, advance past it
+  const step=scene.steps[STATE.simStepIdx];
+  if(step&&step.who==='user') STATE.simStepIdx++;
+
+  if(STATE.simStepIdx>=scene.steps.length){
+    // Scene done — next scene
+    STATE.simIdx++;
+    STATE.simStepIdx=0;
+    document.getElementById('sim-tray').innerHTML='';
+    document.getElementById('sim-tray-label').textContent='Choose the next line:';
+    if(STATE.simIdx>=simData.length){showSimResults();}
+    else{
+      updBar('sim',STATE.simCorrect,STATE.simWrong,STATE.simIdx+1,simData.length,STATE.simIdx/simData.length);
+      const scene2=simData[STATE.simIdx];
+      document.getElementById('sim-situation').innerHTML=`
+        <div class="sim-situation">
+          <div class="sit-label">${scene2.label}</div>
+          <div class="sit-text">${scene2.situation}</div>
+          <div class="sit-ctx">${scene2.ctx}</div>
+        </div>`;
+      document.getElementById('sim-chat').innerHTML='';
+      runSimStep();
+    }
+  } else {
+    runSimStep();
+  }
+}
+
+function showSimResults(){
+  const totalQ=simData.reduce((a,s)=>a+s.steps.filter(st=>st.who==='user').length,0);
+  const pct=Math.round(STATE.simCorrect/totalQ*100);
+  document.getElementById('sim-final-score').textContent=pct+'%';
+  document.getElementById('sim-rb').textContent=STATE.simCorrect+'/'+totalQ;
+  document.getElementById('sim-results').style.display='block';
+  if(pct>=70){STATE.level2Done=true;updateLevelCards();confettiBurst();}
+}
+function restartSim(){
+  Object.assign(STATE,{simIdx:0,simStepIdx:0,simCorrect:0,simWrong:0,simAnswered:false});
+  document.getElementById('sim-results').style.display='none';
+  renderSim();
+}
+
+/* ══════════════════════════════════════════════
+   LEVEL 3 — EMAIL
+══════════════════════════════════════════════ */
+function renderEmail(){
+  STATE.emGAnswered=false; STATE.emCAnswered=false; STATE.emFbMessages=[];
+  const idx=STATE.emIdx, total=emailData.length;
+  updBar('em',STATE.emCorrect,STATE.emWrong,idx+1,total,idx/total);
+  document.getElementById('em-total').textContent=total;
+  if(idx>=total){showEmResults();return;}
+  const q=emailData[idx];
+  const gOpts=[...q.greetingOptions].sort(()=>Math.random()-.5);
+  const cOpts=[...q.closingOptions].sort(()=>Math.random()-.5);
+
+  function dItems(opts,fn){
+    return opts.map(o=>`<div class="dropdown-option" data-correct="${o.correct?'1':'0'}" data-text="${esc(o.text)}" data-es="${esc(o.es)}" onclick="${fn}(this)">
+      <span class="do-en">${o.text}</span><span class="do-es">🇲🇽 ${o.es}</span>
+    </div>`).join('');
+  }
+
+  const multiNote=q.multiCorrect?`<div style="font-size:.78rem;color:var(--accent4);margin-bottom:1rem;font-style:italic">💡 Several options may be correct — try to spot which ones fit the context best.</div>`:'';
+
+  const body=q.body
+    .replace('[GREETING]',`<span class="blank-wrapper" id="gw"><span class="email-blank" id="gb" onclick="toggleDrop('gd')">Choose greeting…</span><div class="blank-dropdown" id="gd">${dItems(gOpts,'emPickGreeting')}</div></span><div class="blank-es" id="g-es"></div>`)
+    .replace('[CLOSING]', `<span class="blank-wrapper" id="cw"><span class="email-blank" id="cb" onclick="toggleDrop('cd')">Choose closing…</span><div class="blank-dropdown" id="cd">${dItems(cOpts,'emPickClosing')}</div></span><div class="blank-es" id="c-es"></div>`);
+
+  document.getElementById('em-card').innerHTML=`
+    <div class="email-card">
+      <div class="email-header-bar">
+        <div><strong>From:</strong> <span>${q.from}</span></div>
+        <div><strong>To:</strong> <span>${q.to}</span></div>
+        <div class="email-subject"><strong>Subject:</strong> <span>${q.subject}</span></div>
+      </div>
+      <div class="email-body">
+        <div class="email-situation">${q.situation}</div>
+        ${multiNote}
+        <div class="email-text">${body}</div>
+        <div style="margin-top:.9rem;font-size:.79rem;color:var(--muted);font-style:italic">👆 Click the blanks — the Spanish equivalent appears once you choose.</div>
+      </div>
+    </div>`;
+  document.getElementById('em-fb').textContent='';
+  document.getElementById('em-fb').className='sim-feedback';
+  document.getElementById('em-next').className='next-btn';
+  document.getElementById('em-results').style.display='none';
+}
+
+function esc(str){return str.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function toggleDrop(id){
+  const d=document.getElementById(id);
+  document.querySelectorAll('.blank-dropdown').forEach(x=>{if(x.id!==id)x.classList.remove('open');});
+  d.classList.toggle('open');
+}
+function closeAllDropdowns(){document.querySelectorAll('.blank-dropdown').forEach(d=>d.classList.remove('open'));}
+document.addEventListener('click',e=>{if(!e.target.closest('.blank-wrapper'))closeAllDropdowns();});
+
+function emPickGreeting(el){
+  if(STATE.emGAnswered)return;
+  STATE.emGAnswered=true;
+  closeAllDropdowns();
+  const correct=el.dataset.correct==='1', text=el.dataset.text, es=el.dataset.es;
+  const blank=document.getElementById('gb'),esEl=document.getElementById('g-es');
+  blank.textContent=text;
+  blank.classList.remove('filled-correct','filled-wrong');
+  blank.style.pointerEvents='none';
+  esEl.textContent='🇲🇽 '+es; esEl.classList.add('show');
+  const q=emailData[STATE.emIdx];
+  if(correct){blank.classList.add('filled-correct');STATE.emCorrect++;pushEmFb(true,q.explanationG);confettiBurst();}
+  else{blank.classList.add('filled-wrong');STATE.emWrong++;const r=q.greetingOptions.find(o=>o.correct);pushEmFb(false,q.explanationG+` → A correct option: <strong>${r.text}</strong> (${r.es})`);}
+  updBar('em',STATE.emCorrect,STATE.emWrong,STATE.emIdx+1,emailData.length,STATE.emIdx/emailData.length);
+  checkEmDone();
+}
+function emPickClosing(el){
+  if(STATE.emCAnswered)return;
+  STATE.emCAnswered=true;
+  closeAllDropdowns();
+  const correct=el.dataset.correct==='1', text=el.dataset.text, es=el.dataset.es;
+  const blank=document.getElementById('cb'),esEl=document.getElementById('c-es');
+  blank.textContent=text;
+  blank.classList.remove('filled-correct','filled-wrong');
+  blank.style.pointerEvents='none';
+  esEl.textContent='🇲🇽 '+es; esEl.classList.add('show');
+  const q=emailData[STATE.emIdx];
+  if(correct){blank.classList.add('filled-correct');STATE.emCorrect++;pushEmFb(true,q.explanationC);confettiBurst();}
+  else{blank.classList.add('filled-wrong');STATE.emWrong++;const r=q.closingOptions.find(o=>o.correct);pushEmFb(false,q.explanationC+` → A correct option: <strong>${r.text}</strong> (${r.es})`);}
+  updBar('em',STATE.emCorrect,STATE.emWrong,STATE.emIdx+1,emailData.length,STATE.emIdx/emailData.length);
+  checkEmDone();
+}
+function pushEmFb(ok,msg){
+  STATE.emFbMessages.push({ok,msg});
+  const fb=document.getElementById('em-fb');
+  fb.className='sim-feedback '+(STATE.emFbMessages.every(m=>m.ok)?'correct-fb':'wrong-fb')+' show';
+  fb.innerHTML=STATE.emFbMessages.map(m=>`<div style="margin-bottom:.3rem">${m.ok?'✅':'❌'} ${m.msg}</div>`).join('');
+}
+function checkEmDone(){if(STATE.emGAnswered&&STATE.emCAnswered)document.getElementById('em-next').className='next-btn show';}
+function emNext(){
+  STATE.emFbMessages=[];
+  STATE.emIdx++;
+  STATE.emIdx>=emailData.length?showEmResults():renderEmail();
+}
+function showEmResults(){
+  const total=emailData.length*2, pct=Math.round(STATE.emCorrect/total*100);
+  document.getElementById('em-final-score').textContent=pct+'%';
+  document.getElementById('em-rb').textContent=STATE.emCorrect+'/'+total;
+  document.getElementById('em-card').innerHTML='';
+  document.getElementById('em-fb').className='sim-feedback';
+  document.getElementById('em-next').className='next-btn';
+  document.getElementById('em-results').style.display='block';
+  if(pct>=70)confettiBurst();
+}
+function restartEmail(){
+  Object.assign(STATE,{emIdx:0,emCorrect:0,emWrong:0,emGAnswered:false,emCAnswered:false,emFbMessages:[]});
+  document.getElementById('em-results').style.display='none';
+  renderEmail();
+}
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+function updBar(p,c,w,q,t,pct){
+  document.getElementById(p+'-correct').textContent=c;
+  document.getElementById(p+'-wrong').textContent=w;
+  document.getElementById(p+'-q').textContent=q;
+  document.getElementById(p+'-total').textContent=t;
+  document.getElementById(p+'-progress').style.width=(Math.min(pct,1)*100)+'%';
+}
+
+/* ══════════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════════ */
+const cc=document.getElementById('confetti-canvas'),cx=cc.getContext('2d');
+let pieces=[],animId=null;
+function confettiBurst(){
+  cc.width=window.innerWidth;cc.height=window.innerHeight;
+  const cols=['#e8c547','#ff6b6b','#6bcbff','#7bc47b','#c47bbc','#fff'];
+  for(let i=0;i<55;i++)pieces.push({x:Math.random()*cc.width,y:Math.random()*cc.height*.3,vx:(Math.random()-.5)*4,vy:Math.random()*3+1,size:Math.random()*8+4,color:cols[Math.floor(Math.random()*cols.length)],rot:Math.random()*Math.PI*2,rotV:(Math.random()-.5)*.2,life:1});
+  if(!animId)animConf();
+}
+function animConf(){
+  cx.clearRect(0,0,cc.width,cc.height);
+  pieces=pieces.filter(p=>p.life>0.01);
+  pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.rot+=p.rotV;p.life-=.013;cx.save();cx.globalAlpha=p.life;cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.color;cx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.5);cx.restore();});
+  animId=pieces.length>0?requestAnimationFrame(animConf):null;
+  if(!animId)cx.clearRect(0,0,cc.width,cc.height);
+}
+
+/* particles */
+function spawnP(n){const c=['#e8c547','#6bcbff','#ff6b6b'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*8+'s';p.style.animationDuration=(6+Math.random()*6)+'s';p.style.background=c[Math.floor(Math.random()*c.length)];document.body.appendChild(p);setTimeout(()=>p.remove(),14000);}}
+setInterval(()=>spawnP(2),2500);
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+updateLevelCards();
+</script>
+</body>
+</html>
